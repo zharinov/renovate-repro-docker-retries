@@ -33,3 +33,15 @@ node run.mjs /path/to/renovate/lib/renovate.ts
 ```
 
 Related: [#45249](https://github.com/renovatebot/renovate/discussions/45249) and [#49029](https://github.com/renovatebot/renovate/discussions/49029). This isolates the lookup after recovery. It does not simulate a Cloudflare challenge or test serving stale tags during an outage.
+
+## Docker Hub timestamps after recovery
+
+Run this separate check against a Renovate checkout with development dependencies installed:
+
+```sh
+node hub.mjs /path/to/renovate/lib/renovate.ts
+```
+
+The script uses Renovate's Docker datasource and a temporary package cache. It mocks both endpoints locally. Docker Hub and the fallback registry first return 403. On retry, both offer `1.1.0`, but only Docker Hub supplies the push date.
+
+Before the Docker Hub fix in [#49287](https://github.com/renovatebot/renovate/pull/49287), the retry skips Docker Hub and returns `1.1.0` without a timestamp. The script checks that the retry contacts Docker Hub and returns `releaseTimestamp: '2026-01-01T00:00:00.000Z'`.
